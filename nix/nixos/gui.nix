@@ -8,10 +8,10 @@
     wofi
     waypaper
     swaylock
-    swww
+    awww
     waybar
     pavucontrol
-    xfce.thunar
+    thunar
     networkmanagerapplet
   ];
 

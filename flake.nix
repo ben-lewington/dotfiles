@@ -2,25 +2,38 @@
   description = "Ben's NixOS and Home Manager configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ampcode = {
+      url = "github:skissue/amp-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
+      ampcode,
       ...
     }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [
+          ampcode.overlays.default
+        ];
 
-      parallel-launcher = pkgs.callPackage ./nix/flakes/parallel-launcher/default.nix { };
+        config.allowUnfreePredicate = pkg:
+        builtins.elem (nixpkgs.lib.getName pkg) [
+          "amp-cli"
+          "amp-desktop"
+        ];
+      };
 
       ampShim = pkgs.writeShellScriptBin "amp" ''
         set -euo pipefail
@@ -52,11 +65,12 @@
           ./nix/home-manager/home.nix
           {
             home.packages = [
-              parallel-launcher
+              pkgs.parallel-launcher
               ampShim
               claudeShim
               pkgs.pnpm
               pkgs.nodejs
+              pkgs.amp-desktop
             ];
           }
         ];

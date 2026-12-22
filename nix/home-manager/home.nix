@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./nvim.nix
@@ -16,6 +16,7 @@
       htop
     ];
     pointerCursor = {
+      enable = true;
       hyprcursor.enable = true;
       package = pkgs.bibata-cursors;
       name = "Bibata-Modern-Ice";
@@ -71,6 +72,7 @@
   home.sessionVariables.NIXOS_OZONE_WL = "1";
   wayland.windowManager.hyprland.enable = false;
   xdg.configFile."hypr/hyprland.conf".source = ./hyprland/hyprland.conf;
+  xdg.configFile."hypr/hyprland.lua".source = ./hyprland/hyprland.lua;
 
   programs.home-manager.enable = true;
   home.stateVersion = "24.11";
